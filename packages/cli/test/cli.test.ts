@@ -119,7 +119,13 @@ test('enriches an existing Postman collection', () => {
   assert.equal(output.item[0].name, 'List pets');
 });
 
-for (const content of ['{"name":"something else"}', '[]', 'null']) {
+for (const content of [
+  '{"name":"something else"}',
+  '{"collection":{"info":{"name":"Wrapped"},"item":[]}}',
+  '{"info":[],"item":[]}',
+  '[]',
+  'null',
+]) {
   test(`rejects JSON that is neither a spec nor a collection: ${content}`, () => {
     const { status, stderr, output } = run('input.json', content);
 
