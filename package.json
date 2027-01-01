@@ -9,6 +9,7 @@
     "dev:cli": "pnpm --filter @openapi-to-postman-complete/cli dev",
     "build": "pnpm --recursive build",
     "typecheck": "pnpm --recursive typecheck",
+    "test": "pnpm --recursive test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
