@@ -30,6 +30,7 @@
     "dev": "tsx src/index.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/cli.test.ts",
     "prepublish": "pnpm build"
   },
   "dependencies": {

@@ -38,10 +38,8 @@ For more information, visit: https://github.com/caiopizzol/openapi-to-postman-co
 }
 
 async function convertOpenApiToPostman(
-  inputPath: string
+  openApiSpec: string
 ): Promise<PostmanCollection> {
-  const openApiSpec = readFileSync(inputPath, 'utf8');
-
   return new Promise((resolve, reject) => {
     Converter.convert(
       { type: 'string', data: openApiSpec },
@@ -59,8 +57,20 @@ async function convertOpenApiToPostman(
   });
 }
 
-function isOpenApiFile(path: string): boolean {
+function isYamlFile(path: string): boolean {
   return path.endsWith('.yaml') || path.endsWith('.yml');
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isOpenApiSpec(value: unknown): boolean {
+  return isObject(value) && ('openapi' in value || 'swagger' in value);
+}
+
+function isPostmanCollection(value: unknown): value is PostmanCollection {
+  return isObject(value) && isObject(value.info) && Array.isArray(value.item);
 }
 
 async function main() {
@@ -96,18 +106,26 @@ async function main() {
     console.log('🚀 OpenAPI to Postman Complete\n');
 
     let collection: PostmanCollection;
+    const input = readFileSync(inputPath, 'utf8');
 
-    // Check if input is OpenAPI or Postman collection
-    if (isOpenApiFile(inputPath)) {
+    // Postman collections are always JSON, but OpenAPI specs can be YAML or JSON
+    const parsed: unknown = isYamlFile(inputPath)
+      ? undefined
+      : JSON.parse(input);
+
+    if (isYamlFile(inputPath) || isOpenApiSpec(parsed)) {
       console.log(`📝 Converting OpenAPI spec: ${inputPath}`);
-      collection = await convertOpenApiToPostman(inputPath);
+      collection = await convertOpenApiToPostman(input);
       console.log(`✅ Converted to Postman collection\n`);
-    } else {
+    } else if (isPostmanCollection(parsed)) {
       console.log(`📖 Loading Postman collection: ${inputPath}`);
-      const collectionJson = readFileSync(inputPath, 'utf8');
-      collection = JSON.parse(collectionJson);
+      collection = parsed;
       console.log(
         `✅ Loaded collection with ${countRequests(collection)} requests\n`
+      );
+    } else {
+      throw new Error(
+        `${inputPath} is not an OpenAPI spec or a Postman collection`
       );
     }
 
